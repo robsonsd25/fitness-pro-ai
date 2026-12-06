@@ -47,6 +47,21 @@ public class TreinoController {
     @GetMapping
     public ResponseEntity listarTreinosDoUsuario() {
         var usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return ResponseEntity.ok(treinoRepository.findByUsuarioId(usuarioLogado.getId()));
+
+        var treinos = treinoRepository.findByUsuarioId(usuarioLogado.getId());
+
+        // Convertendo a lista de Entidades para a lista de DTOs (evita o loop infinito)
+        var listaDtos = treinos.stream().map(treino -> new br.com.fitnessproai.backend.treino.dto.DadosListagemTreino(
+                treino.getId(),
+                treino.getNomeFicha(),
+                treino.getExercicios().stream().map(item -> new br.com.fitnessproai.backend.treino.dto.DadosListagemExercicioTreino(
+                        item.getExercicio().getNome(),
+                        item.getSeries(),
+                        item.getRepeticoes(),
+                        item.getCarga()
+                )).toList()
+        )).toList();
+
+        return ResponseEntity.ok(listaDtos);
     }
 }

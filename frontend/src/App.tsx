@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import Auth from './Auth';
 import Perfil from './Perfil';
 import Treinos from './Treinos';
+import MeusTreinos from './MeusTreinos'; // <-- Importe a nova tela
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
     const [status, setStatus] = useState('Carregando...');
-    // Adicionamos 'treinos' como opção de tela
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos'>('dashboard');
+
+    // Adicionamos 'meus-treinos' ao tipo
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos'>('dashboard');
 
     useEffect(() => {
         if (!token) return;
@@ -29,15 +31,13 @@ function App() {
     const handleLogout = () => {
         localStorage.removeItem('token');
         setToken(null);
-        setTelaAtual('dashboard'); // Reseta a tela ao sair
+        setTelaAtual('dashboard');
     };
 
-    // Se não tem token, mostra a tela de login/cadastro
     if (!token) {
         return <Auth onLogin={handleLogin} />;
     }
 
-    // Roteamento simples entre as telas
     if (telaAtual === 'perfil') {
         return <Perfil token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     }
@@ -46,7 +46,10 @@ function App() {
         return <Treinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     }
 
-    // Dashboard Principal
+    if (telaAtual === 'meus-treinos') {
+        return <MeusTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    }
+
     return (
         <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center text-white">
             <div className="bg-gray-800 p-10 rounded-xl shadow-xl text-center">
@@ -69,7 +72,14 @@ function App() {
                         onClick={() => setTelaAtual('treinos')}
                         className="bg-purple-600 hover:bg-purple-500 px-6 py-2 rounded font-bold transition"
                     >
-                        Montar Treino
+                        Montar Novo Treino
+                    </button>
+
+                    <button
+                        onClick={() => setTelaAtual('meus-treinos')}
+                        className="bg-indigo-600 hover:bg-indigo-500 px-6 py-2 rounded font-bold transition"
+                    >
+                        Ver Meus Treinos Salvos
                     </button>
 
                     <button
