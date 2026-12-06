@@ -5,13 +5,14 @@ import Treinos from './Treinos';
 import MeusTreinos from './MeusTreinos';
 import HistoricoTreinos from './HistoricoTreinos';
 import ExecutarTreino from './ExecutarTreino';
+import Nutricao from './Nutricao';
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
     const [status, setStatus] = useState('Carregando...');
 
-    // Adicionamos 'executar' à lista de telas
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar'>('dashboard');
+    // Adicionamos 'nutricao' à lista de telas possíveis
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
     useEffect(() => {
@@ -73,6 +74,10 @@ function App() {
         return <HistoricoTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     }
 
+    if (telaAtual === 'nutricao') {
+        return <Nutricao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    }
+
     return (
         <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center text-white">
             <div className="bg-gray-800 p-10 rounded-xl shadow-xl text-center">
@@ -98,6 +103,10 @@ function App() {
 
                     <button onClick={() => setTelaAtual('historico')} className="bg-emerald-600 hover:bg-emerald-500 px-6 py-2 rounded font-bold transition">
                         Histórico de Treinos
+                    </button>
+
+                    <button onClick={() => setTelaAtual('nutricao')} className="bg-orange-600 hover:bg-orange-500 px-6 py-2 rounded font-bold transition">
+                        Minhas Metas Nutricionais
                     </button>
 
                     <button onClick={handleLogout} className="bg-red-600 hover:bg-red-500 px-6 py-2 rounded font-bold transition">
