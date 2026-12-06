@@ -8,23 +8,20 @@ import ExecutarTreino from './ExecutarTreino';
 import Nutricao from './Nutricao';
 import Dashboard from './Dashboard';
 import Suplementacao from './Suplementacao';
+import Evolucao from './Evolucao';
+import DiarioAlimentar from './DiarioAlimentar'; // <-- Importando Diário
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
     const [status, setStatus] = useState('Carregando...');
-
-    // Adicionado 'suplementacao' na tipagem
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao'>('dashboard');
+    // Adicionado 'diario' na tipagem
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
     useEffect(() => {
         if (!token) return;
-
         fetch('/api/health')
-            .then(res => {
-                if (!res.ok) throw new Error('Falha');
-                return res.json();
-            })
+            .then(res => res.ok ? res.json() : Promise.reject())
             .then(data => setStatus(data.status))
             .catch(() => setStatus('Erro'));
     }, [token]);
@@ -40,21 +37,21 @@ function App() {
         setTelaAtual('dashboard');
     };
 
-    if (!token) {
-        return <Auth onLogin={handleLogin} />;
-    }
+    if (!token) return <Auth onLogin={handleLogin} />;
 
     if (telaAtual === 'perfil') return <Perfil token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'treinos') return <Treinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'historico') return <HistoricoTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'nutricao') return <Nutricao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'suplementacao') return <Suplementacao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'evolucao') return <Evolucao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'diario') return <DiarioAlimentar token={token} onVoltar={() => setTelaAtual('dashboard')} />;
 
     if (telaAtual === 'meus-treinos') {
         return <MeusTreinos
             token={token}
             onVoltar={() => setTelaAtual('dashboard')}
-            onExecutar={(treino: any) => {
-                setTreinoSelecionado(treino);
-                setTelaAtual('executar');
-            }}
+            onExecutar={(treino: any) => { setTreinoSelecionado(treino); setTelaAtual('executar'); }}
         />;
     }
 
@@ -66,10 +63,6 @@ function App() {
             onConcluido={() => setTelaAtual('historico')}
         />;
     }
-
-    if (telaAtual === 'historico') return <HistoricoTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
-    if (telaAtual === 'nutricao') return <Nutricao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
-    if (telaAtual === 'suplementacao') return <Suplementacao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
 
     return <Dashboard
         token={token}
