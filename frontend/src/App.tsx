@@ -9,21 +9,19 @@ import Nutricao from './Nutricao';
 import Dashboard from './Dashboard';
 import Suplementacao from './Suplementacao';
 import Evolucao from './Evolucao';
-import DiarioAlimentar from './DiarioAlimentar'; // <-- Importando Diário
+import DiarioAlimentar from './DiarioAlimentar';
+import AssistenteIA from './AssistenteIA';
+import GeradorTreinoIA from './GeradorTreinoIA';
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [status, setStatus] = useState('Carregando...');
-    // Adicionado 'diario' na tipagem
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario'>('dashboard');
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
+    // O status agora é interno, não precisa mais ficar no App
     useEffect(() => {
         if (!token) return;
-        fetch('/api/health')
-            .then(res => res.ok ? res.json() : Promise.reject())
-            .then(data => setStatus(data.status))
-            .catch(() => setStatus('Erro'));
+        fetch('/api/health').catch(() => {});
     }, [token]);
 
     const handleLogin = (newToken: string) => {
@@ -46,27 +44,20 @@ function App() {
     if (telaAtual === 'suplementacao') return <Suplementacao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'evolucao') return <Evolucao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'diario') return <DiarioAlimentar token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'ia') return <AssistenteIA token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+    if (telaAtual === 'gerar-treino-ia') return <GeradorTreinoIA token={token} onVoltar={() => setTelaAtual('dashboard')} onConcluido={() => setTelaAtual('meus-treinos')} />;
 
     if (telaAtual === 'meus-treinos') {
-        return <MeusTreinos
-            token={token}
-            onVoltar={() => setTelaAtual('dashboard')}
-            onExecutar={(treino: any) => { setTreinoSelecionado(treino); setTelaAtual('executar'); }}
-        />;
+        return <MeusTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} onExecutar={(treino: any) => { setTreinoSelecionado(treino); setTelaAtual('executar'); }} />;
     }
 
     if (telaAtual === 'executar' && treinoSelecionado) {
-        return <ExecutarTreino
-            treino={treinoSelecionado}
-            token={token}
-            onVoltar={() => setTelaAtual('meus-treinos')}
-            onConcluido={() => setTelaAtual('historico')}
-        />;
+        return <ExecutarTreino treino={treinoSelecionado} token={token} onVoltar={() => setTelaAtual('meus-treinos')} onConcluido={() => setTelaAtual('historico')} />;
     }
 
+    // O Dashboard agora recebe apenas token, onNavegar e onLogout
     return <Dashboard
         token={token}
-        statusBackend={status}
         onLogout={handleLogout}
         onNavegar={(novaTela) => setTelaAtual(novaTela as any)}
     />;

@@ -13,3 +13,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+# A configuração da API deve ficar aqui, fora do Spring e sem espaços no começo!
+api:
+  gemini:
+    key: AQ.Ab8RN6JOn4n70U022zhWICWdsRhQaR4nZwT2Aoq7wCILIsBSnA

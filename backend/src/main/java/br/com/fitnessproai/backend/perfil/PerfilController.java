@@ -16,14 +16,11 @@ public class PerfilController {
 
     @PostMapping
     public ResponseEntity salvarPerfil(@RequestBody DadosPerfil dados) {
-        // 1. Pega o usuário logado a partir do Token JWT
         var usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        // 2. Verifica se ele já tem um perfil (para atualizar em vez de criar outro)
         Perfil perfil = perfilRepository.findByUsuarioId(usuarioLogado.getId())
                 .orElse(new Perfil());
 
-        // 3. Atualiza os dados
         perfil.setUsuario(usuarioLogado);
         perfil.setPesoAtual(dados.pesoAtual());
         perfil.setAltura(dados.altura());
@@ -31,9 +28,20 @@ public class PerfilController {
         perfil.setObjetivo(dados.objetivo());
         perfil.setExperiencia(dados.experiencia());
 
-        // 4. Salva no banco
         perfilRepository.save(perfil);
-
         return ResponseEntity.ok("Perfil salvo com sucesso!");
+    }
+
+    // NOVO MÉTODO GET: Para o React buscar a altura
+    @GetMapping
+    public ResponseEntity obterPerfil() {
+        var usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var perfilOpt = perfilRepository.findByUsuarioId(usuarioLogado.getId());
+
+        if (perfilOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(perfilOpt.get());
     }
 }
