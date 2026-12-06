@@ -50,4 +50,27 @@ public class SessaoTreinoController {
         sessaoRepository.save(sessao);
         return ResponseEntity.ok("Treino registrado com sucesso!");
     }
+    @GetMapping
+    public ResponseEntity listarHistorico() {
+        var usuarioLogado = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var sessoes = sessaoRepository.findByUsuarioIdOrderByDataHoraDesc(usuarioLogado.getId());
+
+        var dtos = sessoes.stream().map(sessao -> new br.com.fitnessproai.backend.treino.dto.DadosListagemSessao(
+                sessao.getId(),
+                sessao.getDataHora(),
+                sessao.getTreino().getNomeFicha(),
+                sessao.getRegistros().stream().map(reg -> new br.com.fitnessproai.backend.treino.dto.DadosListagemRegistro(
+                        reg.getExercicio().getNome(),
+                        reg.getSeriesFeitas(),
+                        reg.getRepeticoesFeitas(),
+                        reg.getCargaUsada()
+                )).toList()
+        )).toList();
+
+        return ResponseEntity.ok(dtos);
+    }
+
+
+
+
 }

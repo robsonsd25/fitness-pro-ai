@@ -13,7 +13,8 @@ interface Treino {
     exercicios: ExercicioTreino[];
 }
 
-export default function MeusTreinos({ token, onVoltar }: { token: string, onVoltar: () => void }) {
+// Adicionamos o onExecutar na tipagem do componente
+export default function MeusTreinos({ token, onVoltar, onExecutar }: { token: string, onVoltar: () => void, onExecutar: (treino: Treino) => void }) {
     const [treinos, setTreinos] = useState<Treino[]>([]);
     const [mensagem, setMensagem] = useState('Carregando seus treinos...');
 
@@ -44,17 +45,26 @@ export default function MeusTreinos({ token, onVoltar }: { token: string, onVolt
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {treinos.map(treino => (
-                        <div key={treino.id} className="bg-gray-700 p-5 rounded-lg shadow">
-                            <h3 className="text-xl font-bold text-blue-400 mb-3">{treino.nomeFicha}</h3>
+                        <div key={treino.id} className="bg-gray-700 p-5 rounded-lg shadow flex flex-col justify-between">
+                            <div>
+                                <h3 className="text-xl font-bold text-blue-400 mb-3">{treino.nomeFicha}</h3>
+                                <ul className="space-y-2 mb-4">
+                                    {treino.exercicios.map((ex, index) => (
+                                        <li key={index} className="text-sm text-gray-300 border-b border-gray-600 pb-1">
+                                            <span className="font-semibold text-white">{ex.nomeExercicio}</span> <br/>
+                                            {ex.series} séries x {ex.repeticoes} reps | {ex.carga} kg
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
 
-                            <ul className="space-y-2">
-                                {treino.exercicios.map((ex, index) => (
-                                    <li key={index} className="text-sm text-gray-300 border-b border-gray-600 pb-1">
-                                        <span className="font-semibold text-white">{ex.nomeExercicio}</span> <br/>
-                                        {ex.series} séries x {ex.repeticoes} reps | {ex.carga} kg
-                                    </li>
-                                ))}
-                            </ul>
+                            {/* NOVO BOTÃO AQUI */}
+                            <button
+                                onClick={() => onExecutar(treino)}
+                                className="w-full mt-2 bg-green-600 hover:bg-green-500 py-2 rounded font-bold transition"
+                            >
+                                Iniciar Treino
+                            </button>
                         </div>
                     ))}
                 </div>

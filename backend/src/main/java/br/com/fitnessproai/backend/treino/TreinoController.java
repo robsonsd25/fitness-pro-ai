@@ -2,6 +2,8 @@ package br.com.fitnessproai.backend.treino;
 
 import br.com.fitnessproai.backend.exercicio.ExercicioRepository;
 import br.com.fitnessproai.backend.treino.dto.DadosCadastroTreino;
+import br.com.fitnessproai.backend.treino.dto.DadosListagemExercicioTreino;
+import br.com.fitnessproai.backend.treino.dto.DadosListagemTreino;
 import br.com.fitnessproai.backend.usuario.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -50,11 +52,11 @@ public class TreinoController {
 
         var treinos = treinoRepository.findByUsuarioId(usuarioLogado.getId());
 
-        // Convertendo a lista de Entidades para a lista de DTOs (evita o loop infinito)
-        var listaDtos = treinos.stream().map(treino -> new br.com.fitnessproai.backend.treino.dto.DadosListagemTreino(
+        var listaDtos = treinos.stream().map(treino -> new DadosListagemTreino(
                 treino.getId(),
                 treino.getNomeFicha(),
-                treino.getExercicios().stream().map(item -> new br.com.fitnessproai.backend.treino.dto.DadosListagemExercicioTreino(
+                treino.getExercicios().stream().map(item -> new DadosListagemExercicioTreino(
+                        item.getExercicio().getId(), // <-- Enviando o ID para o React
                         item.getExercicio().getNome(),
                         item.getSeries(),
                         item.getRepeticoes(),
