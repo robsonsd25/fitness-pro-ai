@@ -12,28 +12,17 @@ import Evolucao from './Evolucao';
 import DiarioAlimentar from './DiarioAlimentar';
 import AssistenteIA from './AssistenteIA';
 import GeradorTreinoIA from './GeradorTreinoIA';
+import AnaliseRefeicaoIA from './AnaliseRefeicaoIA';
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia'>('dashboard');
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
-    // O status agora é interno, não precisa mais ficar no App
-    useEffect(() => {
-        if (!token) return;
-        fetch('/api/health').catch(() => {});
-    }, [token]);
+    useEffect(() => { if (!token) return; fetch('/api/health').catch(() => {}); }, [token]);
 
-    const handleLogin = (newToken: string) => {
-        localStorage.setItem('token', newToken);
-        setToken(newToken);
-    };
-
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        setToken(null);
-        setTelaAtual('dashboard');
-    };
+    const handleLogin = (newToken: string) => { localStorage.setItem('token', newToken); setToken(newToken); };
+    const handleLogout = () => { localStorage.removeItem('token'); setToken(null); setTelaAtual('dashboard'); };
 
     if (!token) return <Auth onLogin={handleLogin} />;
 
@@ -43,9 +32,18 @@ function App() {
     if (telaAtual === 'nutricao') return <Nutricao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'suplementacao') return <Suplementacao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'evolucao') return <Evolucao token={token} onVoltar={() => setTelaAtual('dashboard')} />;
-    if (telaAtual === 'diario') return <DiarioAlimentar token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'ia') return <AssistenteIA token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'gerar-treino-ia') return <GeradorTreinoIA token={token} onVoltar={() => setTelaAtual('dashboard')} onConcluido={() => setTelaAtual('meus-treinos')} />;
+    if (telaAtual === 'analise-refeicao') return <AnaliseRefeicaoIA token={token} onVoltar={() => setTelaAtual('diario')} />;
+
+    // Atualizado para passar o onNavegar para o DiarioAlimentar
+    if (telaAtual === 'diario') {
+        return <DiarioAlimentar
+            token={token}
+            onVoltar={() => setTelaAtual('dashboard')}
+            onNavegar={(novaTela) => setTelaAtual(novaTela as any)}
+        />;
+    }
 
     if (telaAtual === 'meus-treinos') {
         return <MeusTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} onExecutar={(treino: any) => { setTreinoSelecionado(treino); setTelaAtual('executar'); }} />;
@@ -55,12 +53,7 @@ function App() {
         return <ExecutarTreino treino={treinoSelecionado} token={token} onVoltar={() => setTelaAtual('meus-treinos')} onConcluido={() => setTelaAtual('historico')} />;
     }
 
-    // O Dashboard agora recebe apenas token, onNavegar e onLogout
-    return <Dashboard
-        token={token}
-        onLogout={handleLogout}
-        onNavegar={(novaTela) => setTelaAtual(novaTela as any)}
-    />;
+    return <Dashboard token={token} onLogout={handleLogout} onNavegar={(novaTela) => setTelaAtual(novaTela as any)} />;
 }
 
 export default App;
