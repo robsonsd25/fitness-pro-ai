@@ -16,14 +16,21 @@ public class ExercicioController {
 
     @PostMapping
     public ResponseEntity cadastrar(@RequestBody DadosCadastroExercicio dados) {
-        var exercicio = new Exercicio(null, dados.nome(), dados.grupoMuscular(), dados.equipamento());
+        var exercicio = new Exercicio(null, dados.nome(), dados.grupoMuscular(), dados.equipamento(), null, null, null, null, null);
         repository.save(exercicio);
-        return ResponseEntity.ok("Exercício cadastrado com sucesso!");
+        return ResponseEntity.ok("Exercício cadastrado!");
     }
 
     @GetMapping
     public ResponseEntity<List<Exercicio>> listar() {
-        // Como essa rota exige token, o Spring só chega aqui se o usuário estiver logado!
         return ResponseEntity.ok(repository.findAll());
+    }
+
+    // NOVO: Buscar detalhes de um exercício
+    @GetMapping("/{id}")
+    public ResponseEntity buscarPorId(@PathVariable Long id) {
+        return repository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

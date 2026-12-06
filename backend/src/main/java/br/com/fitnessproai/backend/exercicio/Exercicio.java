@@ -17,10 +17,25 @@ public class Exercicio {
     private Long id;
 
     @Column(nullable = false)
-    private String nome; // Ex: Supino Reto, Agachamento Livre
+    private String nome;
 
     @Column(nullable = false)
-    private String grupoMuscular; // Ex: Peito, Pernas, Costas
+    private String grupoMuscular;
 
-    private String equipamento; // Ex: Halteres, Barra, Máquina
+    private String equipamento;
+
+    // NOVOS CAMPOS
+    @Column(length = 500)
+    private String musculosSecundarios;
+
+    private String nivelDificuldade; // INICIANTE, INTERMEDIARIO, AVANCADO
+
+    @Column(length = 2000)
+    private String instrucoes;
+
+    @Column(length = 1000)
+    private String errosComuns;
+
+    @Column(length = 500)
+    private String videoUrl; // Link do YouTube ou GIF
 }

@@ -13,10 +13,11 @@ import DiarioAlimentar from './DiarioAlimentar';
 import AssistenteIA from './AssistenteIA';
 import GeradorTreinoIA from './GeradorTreinoIA';
 import AnaliseRefeicaoIA from './AnaliseRefeicaoIA';
+import BibliotecaExercicios from './BibliotecaExercicios'; // <-- Importando
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao'>('dashboard');
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
     useEffect(() => { if (!token) return; fetch('/api/health').catch(() => {}); }, [token]);
@@ -35,15 +36,9 @@ function App() {
     if (telaAtual === 'ia') return <AssistenteIA token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'gerar-treino-ia') return <GeradorTreinoIA token={token} onVoltar={() => setTelaAtual('dashboard')} onConcluido={() => setTelaAtual('meus-treinos')} />;
     if (telaAtual === 'analise-refeicao') return <AnaliseRefeicaoIA token={token} onVoltar={() => setTelaAtual('diario')} />;
+    if (telaAtual === 'biblioteca') return <BibliotecaExercicios token={token} onVoltar={() => setTelaAtual('dashboard')} />; // <-- Nova Rota
 
-    // Atualizado para passar o onNavegar para o DiarioAlimentar
-    if (telaAtual === 'diario') {
-        return <DiarioAlimentar
-            token={token}
-            onVoltar={() => setTelaAtual('dashboard')}
-            onNavegar={(novaTela) => setTelaAtual(novaTela as any)}
-        />;
-    }
+    if (telaAtual === 'diario') return <DiarioAlimentar token={token} onVoltar={() => setTelaAtual('dashboard')} onNavegar={(novaTela) => setTelaAtual(novaTela as any)} />;
 
     if (telaAtual === 'meus-treinos') {
         return <MeusTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} onExecutar={(treino: any) => { setTreinoSelecionado(treino); setTelaAtual('executar'); }} />;

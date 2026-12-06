@@ -10,10 +10,9 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
     const [nome, setNome] = useState('');
     const [ultimoTreino, setUltimoTreino] = useState<string | null>(null);
 
-    // Estatísticas
     const [treinosSemana, setTreinosSemana] = useState(0);
     const [streak, setStreak] = useState(0);
-    const [dadosGrafico, setDadosGrafico] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]); // Seg a Dom
+    const [dadosGrafico, setDadosGrafico] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
     useEffect(() => {
         fetch('/api/me', { headers: { 'Authorization': `Bearer ${token}` } })
@@ -22,36 +21,28 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
         fetch('/api/sessoes', { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then((data: Sessao[]) => {
             if (data.length === 0) return;
-
             setUltimoTreino(data[0].nomeFicha);
 
-            // Configuração de datas
             const hoje = new Date();
             const umaSemanaAtras = new Date();
             umaSemanaAtras.setDate(hoje.getDate() - 7);
 
-            // Filtrar treinos recentes
             const treinosRecentes = data.filter(s => new Date(s.dataHora) >= umaSemanaAtras);
             setTreinosSemana(treinosRecentes.length);
 
-            // Agrupar para o Gráfico (Seg=0, Ter=1... Dom=6)
             const novoGrafico = [0, 0, 0, 0, 0, 0, 0];
             treinosRecentes.forEach(s => {
                 const diaSemana = new Date(s.dataHora).getDay();
-                // O JS começa no Domingo (0). Vamos ajustar para Segunda (0) e Domingo (6).
                 const index = diaSemana === 0 ? 6 : diaSemana - 1;
                 novoGrafico[index] += 1;
             });
             setDadosGrafico(novoGrafico);
 
-            // Calcular Streak (Dias consecutivos)
-            // Pegamos as datas únicas, ordenamos da mais recente para a mais antiga
             const datasUnicas = [...new Set(data.map(s => new Date(s.dataHora).toDateString()))].map(d => new Date(d));
             let streakAtual = 0;
             let dataReferencia = new Date();
             dataReferencia.setHours(0,0,0,0);
 
-            // Verifica se treinou hoje ou ontem para manter o streak
             const treinouHoje = datasUnicas.some(d => d.toDateString() === dataReferencia.toDateString());
             const treinouOntem = datasUnicas.some(d => {
                 const ontem = new Date(dataReferencia);
@@ -61,13 +52,12 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
 
             if (treinouHoje || treinouOntem) {
                 if (!treinouHoje) dataReferencia.setDate(dataReferencia.getDate() - 1);
-
                 for (let i = 0; i < datasUnicas.length; i++) {
                     if (datasUnicas[i].toDateString() === dataReferencia.toDateString()) {
                         streakAtual++;
                         dataReferencia.setDate(dataReferencia.getDate() - 1);
                     } else if (datasUnicas[i] < dataReferencia) {
-                        break; // Quebrou o streak
+                        break;
                     }
                 }
             }
@@ -75,7 +65,7 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
         }).catch(() => {});
     }, [token]);
 
-    const maxVolume = Math.max(...dadosGrafico, 1); // Evita divisão por zero
+    const maxVolume = Math.max(...dadosGrafico, 1);
 
     return (
         <div className="min-h-screen bg-[#0a0a0a] text-white flex justify-center font-sans">
@@ -112,7 +102,6 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                     </div>
                 </div>
 
-                {/* Gráfico Real de Volume */}
                 <div className="px-6 mb-6">
                     <div className="flex justify-between items-center mb-3">
                         <h3 className="text-sm font-bold text-white">📈 TREINOS NA SEMANA</h3>
@@ -131,7 +120,6 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                     </div>
                 </div>
 
-                {/* Medalhas / Gamificação */}
                 <div className="px-6 mb-6">
                     <h3 className="text-sm font-bold text-white mb-3">🏆 SUAS CONQUISTAS</h3>
                     <div className="flex gap-3">
@@ -150,6 +138,20 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                     </div>
                 </div>
 
+                {/* Área de Atalhos (Evolução e Biblioteca) */}
+                <div className="px-6 mb-6 grid grid-cols-2 gap-3">
+                    <div className="bg-[#181818] border border-gray-800 rounded-xl p-4 flex flex-col justify-between cursor-pointer hover:bg-gray-800 transition" onClick={() => onNavegar('evolucao')}>
+                        <span className="text-2xl mb-2">📈</span>
+                        <p className="text-sm font-bold">Evolução</p>
+                        <p className="text-[10px] text-gray-400">Ver gráficos e medidas</p>
+                    </div>
+                    <div className="bg-[#181818] border border-gray-800 rounded-xl p-4 flex flex-col justify-between cursor-pointer hover:bg-gray-800 transition" onClick={() => onNavegar('biblioteca')}>
+                        <span className="text-2xl mb-2">📚</span>
+                        <p className="text-sm font-bold">Exercícios</p>
+                        <p className="text-[10px] text-gray-400">Aprenda a executar</p>
+                    </div>
+                </div>
+
                 <div className="px-6 mb-6">
                     <div className="bg-[#181818] border border-gray-800 rounded-xl p-4 flex justify-between items-center cursor-pointer hover:bg-gray-800 transition" onClick={() => onNavegar('ia')}>
                         <div className="flex items-center gap-3">
@@ -163,7 +165,6 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                     </div>
                 </div>
 
-                {/* Bottom Navigation */}
                 <div className="fixed bottom-0 w-full max-w-md bg-[#121212] border-t border-gray-800 flex justify-around items-center py-3 px-2 z-50 rounded-t-xl">
                     <button onClick={() => onNavegar('dashboard')} className="flex flex-col items-center text-yellow-500"><span className="text-xl">🏠</span><span className="text-[10px] font-bold mt-1">Início</span></button>
                     <button onClick={() => onNavegar('meus-treinos')} className="flex flex-col items-center text-gray-500 hover:text-yellow-500 transition-colors"><span className="text-xl">🏋️</span><span className="text-[10px] mt-1">Treinos</span></button>
