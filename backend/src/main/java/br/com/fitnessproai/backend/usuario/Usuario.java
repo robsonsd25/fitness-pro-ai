@@ -31,28 +31,21 @@ public class Usuario implements UserDetails {
     @Column(nullable = false)
     private String senha;
 
-    // O Spring Security exige esses métodos abaixo para funcionar:
+    // NOVO CAMPO: "USER" ou "ADMIN"
+    private String role = "USER";
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if ("ADMIN".equals(role)) {
+            return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_USER"));
+        }
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 
-    @Override
-    public String getPassword() {
-        return senha;
-    }
-
-    @Override
-    public String getUsername() {
-        return email;
-    }
-
-    @Override
-    public boolean isAccountNonExpired() { return true; }
-    @Override
-    public boolean isAccountNonLocked() { return true; }
-    @Override
-    public boolean isCredentialsNonExpired() { return true; }
-    @Override
-    public boolean isEnabled() { return true; }
+    @Override public String getPassword() { return senha; }
+    @Override public String getUsername() { return email; }
+    @Override public boolean isAccountNonExpired() { return true; }
+    @Override public boolean isAccountNonLocked() { return true; }
+    @Override public boolean isCredentialsNonExpired() { return true; }
+    @Override public boolean isEnabled() { return true; }
 }

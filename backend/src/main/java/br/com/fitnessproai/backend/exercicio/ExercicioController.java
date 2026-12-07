@@ -16,7 +16,11 @@ public class ExercicioController {
 
     @PostMapping
     public ResponseEntity cadastrar(@RequestBody DadosCadastroExercicio dados) {
-        var exercicio = new Exercicio(null, dados.nome(), dados.grupoMuscular(), dados.equipamento(), null, null, null, null, null);
+        var exercicio = new Exercicio(
+                null, dados.nome(), dados.grupoMuscular(), dados.equipamento(),
+                dados.musculosSecundarios(), dados.nivelDificuldade(),
+                dados.instrucoes(), dados.errosComuns(), dados.videoUrl()
+        );
         repository.save(exercicio);
         return ResponseEntity.ok("Exercício cadastrado!");
     }
@@ -26,7 +30,6 @@ public class ExercicioController {
         return ResponseEntity.ok(repository.findAll());
     }
 
-    // NOVO: Buscar detalhes de um exercício
     @GetMapping("/{id}")
     public ResponseEntity buscarPorId(@PathVariable Long id) {
         return repository.findById(id)

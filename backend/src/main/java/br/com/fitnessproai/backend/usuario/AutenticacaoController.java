@@ -23,10 +23,10 @@ public class AutenticacaoController {
     private TokenService tokenService;
 
     @Autowired
-    private UsuarioRepository usuarioRepository; // Para salvar o novo usuário
+    private UsuarioRepository usuarioRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder; // Para criptografar a senha
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/login")
     public ResponseEntity efetuarLogin(@RequestBody @Valid DadosAutenticacao dados) {
@@ -38,16 +38,15 @@ public class AutenticacaoController {
 
     @PostMapping("/register")
     public ResponseEntity cadastrar(@RequestBody @Valid DadosCadastroUsuario dados) {
-        // 1. Verifica se o e-mail já existe no banco
         if (usuarioRepository.findByEmail(dados.email()) != null) {
             return ResponseEntity.badRequest().body("E-mail já cadastrado.");
         }
 
-        // 2. Criptografa a senha
         String senhaCriptografada = passwordEncoder.encode(dados.senha());
 
-        // 3. Salva o novo usuário
-        Usuario novoUsuario = new Usuario(null, dados.nome(), dados.email(), senhaCriptografada);
+        // O construtor agora tem 5 argumentos por causa do campo 'role'
+        Usuario novoUsuario = new Usuario(null, dados.nome(), dados.email(), senhaCriptografada, "USER");
+
         usuarioRepository.save(novoUsuario);
 
         return ResponseEntity.ok("Usuário cadastrado com sucesso!");

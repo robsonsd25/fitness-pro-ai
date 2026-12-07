@@ -18,7 +18,8 @@ public class GeminiService {
     private String apiKey;
 
     private final RestClient restClient = RestClient.create();
-    private final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+    // MODELO ATUALIZADO AQUI
+    private final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 
     public String gerarResposta(String mensagemUsuario) {
         Map<String, Object> body = Map.of(
@@ -42,28 +43,16 @@ public class GeminiService {
         return json != null ? json.replace("```json", "").replace("```", "").trim() : null;
     }
 
-    // NOVO MÉTODO: Analisar Imagem (Multimodal)
     public String analisarImagemComida(String base64Image) {
         String prompt = "Analise a imagem e identifique a comida. Estime os macros TOTAIS do prato. " +
                 "Responda ESTRITAMENTE com um JSON válido (sem markdown): " +
-                "{\"nome\": \"Nome do Prato\", \"calorias\": 0, \"proteinas\": 0, \"carboidratos\": 0, \"gorduras\": 0}. " +
-                "Se não for comida, retorne {\"nome\": \"Erro\", \"calorias\": 0, \"proteinas\": 0, \"carboidratos\": 0, \"gorduras\": 0}.";
+                "{\"nome\": \"Nome do Prato\", \"calorias\": 0, \"proteinas\": 0, \"carboidratos\": 0, \"gorduras\": 0}.";
 
-        // Remove o prefixo "data:image/jpeg;base64," se existir
         String base64Limpo = base64Image.contains(",") ? base64Image.split(",")[1] : base64Image;
-
-        Map<String, Object> imagePart = Map.of(
-                "inline_data", Map.of(
-                        "mime_type", "image/jpeg",
-                        "data", base64Limpo
-                )
-        );
+        Map<String, Object> imagePart = Map.of("inline_data", Map.of("mime_type", "image/jpeg", "data", base64Limpo));
 
         Map<String, Object> body = Map.of(
-                "contents", List.of(Map.of("parts", List.of(
-                        Map.of("text", prompt),
-                        imagePart
-                )))
+                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt), imagePart)))
         );
 
         String json = executarChamada(body);

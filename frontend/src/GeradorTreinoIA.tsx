@@ -22,15 +22,17 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
                 body: JSON.stringify({ mensagem: pedido })
             });
 
-            const data = await response.json();
-
+            // CORREÇÃO AQUI: Se der erro, lê como texto. Se der certo, lê como JSON.
             if (!response.ok) {
-                throw new Error(typeof data === 'string' ? data : 'Erro ao gerar treino');
+                const errorText = await response.text();
+                throw new Error(errorText || 'Erro ao gerar treino');
             }
+
+            const data = await response.json();
 
             setMensagem(data.resposta);
             setTimeout(() => {
-                onConcluido(); // Vai para a tela de "Meus Treinos"
+                onConcluido();
             }, 2000);
 
         } catch (error: any) {
@@ -42,16 +44,16 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
 
     return (
         <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center p-8 text-white">
-            <div className="bg-gray-800 p-8 rounded-xl shadow-xl w-full max-w-2xl">
+            <div className="bg-gray-800 p-8 rounded-xl shadow-xl w-full max-w-2xl border border-purple-500/30">
                 <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <h2 className="text-2xl font-bold flex items-center gap-2 text-purple-400">
                         ✨ Gerador de Treino Mágico
                     </h2>
                     <button onClick={onVoltar} className="text-sm text-green-400 hover:underline">Voltar</button>
                 </div>
 
                 <p className="text-gray-400 mb-6 text-sm">
-                    Descreva o seu objetivo, nível de experiência, dias disponíveis ou equipamentos, e nossa Inteligência Artificial montará a ficha perfeita para você em segundos.
+                    Descreva o seu objetivo, nível de experiência, dias disponíveis ou equipamentos.
                 </p>
 
                 {mensagem && (
@@ -77,7 +79,7 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
                         {carregando ? (
                             <>
                                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                A IA está montando seu treino... (Aguarde uns 10s)
+                                A IA está montando seu treino...
                             </>
                         ) : (
                             'Gerar Treino com IA 🪄'

@@ -15,12 +15,15 @@ public class UsuarioController {
 
     @GetMapping
     public ResponseEntity obterPerfil() {
+        // Pega o usuário autenticado no filtro
         var usuario = (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         Map<String, Object> dados = new HashMap<>();
         dados.put("id", usuario.getId());
         dados.put("nome", usuario.getNome());
         dados.put("email", usuario.getEmail());
+        // Envia a role para o frontend (USER ou ADMIN)
+        dados.put("role", usuario.getRole());
 
         return ResponseEntity.ok(dados);
     }
