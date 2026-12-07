@@ -14,11 +14,10 @@ import AssistenteIA from './AssistenteIA';
 import GeradorTreinoIA from './GeradorTreinoIA';
 import AnaliseRefeicaoIA from './AnaliseRefeicaoIA';
 import BibliotecaExercicios from './BibliotecaExercicios';
-import AdminPanel from './AdminPanel'; // <-- Importando o Painel Admin
+import AdminPanel from './AdminPanel';
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    // Adicionado 'admin' na lista de telas possíveis
     const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca' | 'admin'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
@@ -40,7 +39,6 @@ function App() {
 
     if (!token) return <Auth onLogin={handleLogin} />;
 
-    // Rotas do App
     if (telaAtual === 'perfil') return <Perfil token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'treinos') return <Treinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'historico') return <HistoricoTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
@@ -51,8 +49,6 @@ function App() {
     if (telaAtual === 'gerar-treino-ia') return <GeradorTreinoIA token={token} onVoltar={() => setTelaAtual('dashboard')} onConcluido={() => setTelaAtual('meus-treinos')} />;
     if (telaAtual === 'analise-refeicao') return <AnaliseRefeicaoIA token={token} onVoltar={() => setTelaAtual('diario')} />;
     if (telaAtual === 'biblioteca') return <BibliotecaExercicios token={token} onVoltar={() => setTelaAtual('dashboard')} />;
-
-    // NOVA ROTA DO ADMIN AQUI:
     if (telaAtual === 'admin') return <AdminPanel token={token} onVoltar={() => setTelaAtual('dashboard')} />;
 
     if (telaAtual === 'diario') {
@@ -71,7 +67,6 @@ function App() {
         return <ExecutarTreino treino={treinoSelecionado} token={token} onVoltar={() => setTelaAtual('meus-treinos')} onConcluido={() => setTelaAtual('historico')} />;
     }
 
-    // Se for dashboard, renderiza o Dashboard padrão
     return <Dashboard token={token} onLogout={handleLogout} onNavegar={(novaTela) => setTelaAtual(novaTela as any)} />;
 }
 
