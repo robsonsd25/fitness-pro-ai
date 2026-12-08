@@ -28,8 +28,8 @@
 		<url/>
 	</scm>
 	<properties>
-		<!-- Alinhado com o JDK 26 instalado na sua máquina -->
-		<java.version>26</java.version>
+		<!-- Mude de 26 para 21 -->
+		<java.version>21</java.version>
 	</properties>
 	<dependencies>
 		<!-- Dependências para JWT -->
