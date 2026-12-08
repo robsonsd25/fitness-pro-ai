@@ -15,10 +15,12 @@ import GeradorTreinoIA from './GeradorTreinoIA';
 import AnaliseRefeicaoIA from './AnaliseRefeicaoIA';
 import BibliotecaExercicios from './BibliotecaExercicios';
 import AdminPanel from './AdminPanel';
+import HistoricoCorridas from './HistoricoCorridas'; // <-- IMPORT ADICIONADO AQUI
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca' | 'admin'>('dashboard');
+    // O tipo 'corridas' foi adicionado aqui dentro
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca' | 'admin' | 'corridas'>('dashboard');
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
     useEffect(() => {
@@ -50,6 +52,9 @@ function App() {
     if (telaAtual === 'analise-refeicao') return <AnaliseRefeicaoIA token={token} onVoltar={() => setTelaAtual('diario')} />;
     if (telaAtual === 'biblioteca') return <BibliotecaExercicios token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'admin') return <AdminPanel token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+
+    // ROTA DE CORRIDAS ADICIONADA AQUI DENTRO
+    if (telaAtual === 'corridas') return <HistoricoCorridas token={token} onVoltar={() => setTelaAtual('dashboard')} />;
 
     if (telaAtual === 'diario') {
         return <DiarioAlimentar

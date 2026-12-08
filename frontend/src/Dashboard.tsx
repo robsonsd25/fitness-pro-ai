@@ -16,17 +16,15 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
     const [dadosGrafico, setDadosGrafico] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
     useEffect(() => {
-        // 1. Busca dados do Usuário e verifica se é ADMIN
         fetch('/api/me', { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => {
                 setNome(data.nome.split(' ')[0]);
                 if (data.role === 'ADMIN') {
-                    setIsAdmin(true); // <-- AQUI ESTÁ A MÁGICA
+                    setIsAdmin(true);
                 }
             }).catch(() => {});
 
-        // 2. Busca dados dos Treinos
         fetch('/api/sessoes', { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then((data: Sessao[]) => {
             if (data.length === 0) return;
@@ -147,7 +145,7 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                     </div>
                 </div>
 
-                {/* Atalhos (Evolução e Biblioteca) */}
+                {/* Atalhos */}
                 <div className="px-6 mb-6 grid grid-cols-2 gap-3">
                     <div className="bg-[#181818] border border-gray-800 rounded-xl p-4 flex flex-col justify-between cursor-pointer hover:bg-gray-800 transition" onClick={() => onNavegar('evolucao')}>
                         <span className="text-2xl mb-2">📈</span>
@@ -158,6 +156,19 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                         <span className="text-2xl mb-2">📚</span>
                         <p className="text-sm font-bold">Exercícios</p>
                         <p className="text-[10px] text-gray-400">Aprenda a executar</p>
+                    </div>
+
+                    {/* NOVO BOTÃO DE CORRIDAS */}
+                    <div className="col-span-2 bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl p-4 flex justify-between items-center cursor-pointer hover:from-emerald-500 hover:to-emerald-400 transition shadow-lg shadow-emerald-500/20" onClick={() => onNavegar('corridas')}>
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-lg bg-black/20 flex items-center justify-center text-2xl">🏃</div>
+                            <div>
+                                <p className="text-[10px] text-emerald-100 font-bold tracking-wider">MONITORAMENTO</p>
+                                <p className="font-bold text-white text-lg">Histórico de Corridas</p>
+                                <p className="text-xs text-emerald-100">Acompanhe seu pace e distância</p>
+                            </div>
+                        </div>
+                        <span className="text-white text-xl">&gt;</span>
                     </div>
                 </div>
 
