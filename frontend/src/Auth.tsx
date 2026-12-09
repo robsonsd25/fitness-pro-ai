@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 export default function Auth({ onLogin }: { onLogin: (token: string) => void }) {
     const [isLogin, setIsLogin] = useState(true);
     const [nome, setNome] = useState('');
@@ -15,7 +17,8 @@ export default function Auth({ onLogin }: { onLogin: (token: string) => void }) 
         const payload = isLogin ? { email, senha } : { nome, email, senha };
 
         try {
-            const response = await fetch(endpoint, {
+            // AQUI ESTÁ A CORREÇÃO: Adicionamos a API_URL antes do endpoint
+            const response = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+// VARIÁVEL ADICIONADA AQUI
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 export default function Perfil({ token, onVoltar }: { token: string, onVoltar: () => void }) {
     const [peso, setPeso] = useState('');
     const [altura, setAltura] = useState('');
@@ -13,7 +16,8 @@ export default function Perfil({ token, onVoltar }: { token: string, onVoltar: (
         setMensagem('');
 
         try {
-            const response = await fetch('/api/perfil', {
+            // FETCH CORRIGIDO AQUI
+            const response = await fetch(`${API_URL}/api/perfil`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

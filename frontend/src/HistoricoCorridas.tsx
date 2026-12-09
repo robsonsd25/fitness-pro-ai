@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Corrida {
     id: number;
     tipoAtividade: string;
@@ -15,7 +18,8 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
-        fetch('/api/corridas', { headers: { 'Authorization': `Bearer ${token}` } })
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/corridas`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => {
                 setCorridas(data);
@@ -27,7 +31,6 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
             });
     }, [token]);
 
-    // Cálculos de Estatísticas
     const agora = new Date();
     const umaSemanaAtras = new Date();
     umaSemanaAtras.setDate(agora.getDate() - 7);
@@ -57,7 +60,6 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
                     <button onClick={onVoltar} className="text-sm text-green-400 hover:underline">Voltar ao Dashboard</button>
                 </div>
 
-                {/* Cards de Evolução */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-gray-700 p-6 rounded-lg text-center border-l-4 border-blue-500">
                         <p className="text-sm text-gray-400 mb-1">Distância na Semana</p>
@@ -73,7 +75,6 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
                     </div>
                 </div>
 
-                {/* Lista de Atividades */}
                 <h3 className="text-lg font-bold mb-4 text-gray-200">Suas Últimas Atividades</h3>
 
                 {carregando ? (
@@ -87,13 +88,9 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
                 ) : (
                     <div className="flex flex-col gap-3">
                         {corridas.map(c => {
-                            // Formata a data para DD/MM
                             const dataFormatada = new Date(c.dataHora).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-
                             return (
                                 <div key={c.id} className="bg-gray-700 p-4 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 hover:bg-gray-600 transition border-l-4 border-emerald-500">
-
-                                    {/* Data e Tipo */}
                                     <div className="flex items-center gap-4 w-full md:w-1/3">
                                         <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center text-2xl">
                                             {getIcone(c.tipoAtividade)}
@@ -104,24 +101,20 @@ export default function HistoricoCorridas({ token, onVoltar }: { token: string, 
                                         </div>
                                     </div>
 
-                                    {/* Métricas */}
                                     <div className="flex justify-between w-full md:w-2/3 gap-2">
                                         <div className="text-center bg-gray-800 px-4 py-2 rounded-lg flex-1">
                                             <p className="text-[10px] text-gray-400 uppercase font-bold">Distância</p>
                                             <p className="font-bold text-white">{c.distancia.toFixed(2)} km</p>
                                         </div>
-
                                         <div className="text-center bg-gray-800 px-4 py-2 rounded-lg flex-1">
                                             <p className="text-[10px] text-gray-400 uppercase font-bold">Pace</p>
                                             <p className="font-bold text-yellow-400">{c.pace}</p>
                                         </div>
-
                                         <div className="text-center bg-gray-800 px-4 py-2 rounded-lg flex-1">
                                             <p className="text-[10px] text-gray-400 uppercase font-bold">Calorias</p>
                                             <p className="font-bold text-orange-400">{c.calorias} <span className="text-xs font-normal">kcal</span></p>
                                         </div>
                                     </div>
-
                                 </div>
                             );
                         })}

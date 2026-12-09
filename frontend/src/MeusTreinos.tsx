@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface ExercicioTreino {
     nomeExercicio: string;
     series: number;
@@ -13,13 +16,13 @@ interface Treino {
     exercicios: ExercicioTreino[];
 }
 
-// Adicionamos o onExecutar na tipagem do componente
 export default function MeusTreinos({ token, onVoltar, onExecutar }: { token: string, onVoltar: () => void, onExecutar: (treino: Treino) => void }) {
     const [treinos, setTreinos] = useState<Treino[]>([]);
     const [mensagem, setMensagem] = useState('Carregando seus treinos...');
 
     useEffect(() => {
-        fetch('/api/treinos', {
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/treinos`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(res => {
@@ -58,7 +61,6 @@ export default function MeusTreinos({ token, onVoltar, onExecutar }: { token: st
                                 </ul>
                             </div>
 
-                            {/* NOVO BOTÃO AQUI */}
                             <button
                                 onClick={() => onExecutar(treino)}
                                 className="w-full mt-2 bg-green-600 hover:bg-green-500 py-2 rounded font-bold transition"

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// ADICIONADO AQUI
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 export default function AdminPanel({ token, onVoltar }: { token: string, onVoltar: () => void }) {
     const [stats, setStats] = useState({ totalUsuarios: 0, totalExercicios: 0 });
     const [mensagem, setMensagem] = useState('');
@@ -14,7 +17,8 @@ export default function AdminPanel({ token, onVoltar }: { token: string, onVolta
     const [errosComuns, setErrosComuns] = useState('');
 
     const carregarStats = () => {
-        fetch('/api/admin/stats', { headers: { 'Authorization': `Bearer ${token}` } })
+        // CORRIGIDO AQUI
+        fetch(`${API_URL}/api/admin/stats`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => setStats(data))
             .catch(err => console.error(err));
@@ -27,7 +31,8 @@ export default function AdminPanel({ token, onVoltar }: { token: string, onVolta
         setMensagem('');
 
         try {
-            const response = await fetch('/api/exercicios', {
+            // CORRIGIDO AQUI
+            const response = await fetch(`${API_URL}/api/exercicios`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({

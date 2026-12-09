@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface ExercicioTreino {
     exercicioId: number;
     nomeExercicio: string;
@@ -25,7 +28,6 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
     const [mensagem, setMensagem] = useState('');
     const [historicoAnterior, setHistoricoAnterior] = useState<Record<number, number>>({});
 
-    // Estados do Cronômetro
     const [cronometro, setCronometro] = useState<number>(0);
     const [timerAtivo, setTimerAtivo] = useState(false);
     const [pausado, setPausado] = useState(false);
@@ -39,13 +41,12 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
         }))
     );
 
-    // Busca o histórico para comparar as cargas
     useEffect(() => {
-        fetch('/api/sessoes', { headers: { 'Authorization': `Bearer ${token}` } })
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/sessoes`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => {
                 if (data.length > 0) {
-                    // Pega a sessão mais recente que tenha o mesmo treino
                     const ultimaSessao = data.find((s: any) => s.nomeFicha === treino.nomeFicha);
                     if (ultimaSessao) {
                         const mapaCargas: Record<number, number> = {};
@@ -58,7 +59,6 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
             }).catch(() => {});
     }, [token, treino.nomeFicha]);
 
-    // Lógica do Cronômetro
     useEffect(() => {
         let interval: any = null;
         if (timerAtivo && !pausado && cronometro > 0) {
@@ -72,7 +72,7 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
     }, [timerAtivo, pausado, cronometro]);
 
     const iniciarDescanso = () => {
-        setCronometro(60); // 60 segundos de descanso
+        setCronometro(60);
         setTimerAtivo(true);
         setPausado(false);
     };
@@ -85,7 +85,8 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
 
     const salvarExecucao = async () => {
         try {
-            const response = await fetch('/api/sessoes', {
+            // FETCH CORRIGIDO
+            const response = await fetch(`${API_URL}/api/sessoes`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ treinoId: treino.id, registros: registros })
@@ -101,8 +102,6 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
 
     return (
         <div className="min-h-screen bg-gray-900 flex flex-col items-center p-8 text-white relative">
-
-            {/* Cronômetro Flutuante */}
             {timerAtivo && (
                 <div className="fixed top-4 right-4 bg-gray-800 border-2 border-yellow-500 rounded-xl p-4 shadow-2xl z-50 flex flex-col items-center">
                     <p className="text-xs text-gray-400 mb-1">Descanso</p>
@@ -128,8 +127,8 @@ export default function ExecutarTreino({ treino, token, onVoltar, onConcluido }:
                                 <h3 className="font-bold text-lg text-blue-300">{ex.nomeExercicio}</h3>
                                 {historicoAnterior[ex.exercicioId] !== undefined && (
                                     <span className="text-xs bg-gray-800 text-gray-300 px-2 py-1 rounded">
-                    Última vez: <strong>{historicoAnterior[ex.exercicioId]} kg</strong>
-                  </span>
+                                        Última vez: <strong>{historicoAnterior[ex.exercicioId]} kg</strong>
+                                    </span>
                                 )}
                             </div>
 

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Suplemento {
     id: number;
     nome: string;
@@ -13,7 +16,8 @@ export default function Suplementacao({ token, onVoltar }: { token: string, onVo
     const [mensagem, setMensagem] = useState('Carregando catálogo...');
 
     useEffect(() => {
-        fetch('/api/suplementos', {
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/suplementos`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(res => {

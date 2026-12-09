@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { token: string, onVoltar: () => void, onConcluido: () => void }) {
     const [pedido, setPedido] = useState('');
     const [carregando, setCarregando] = useState(false);
@@ -13,7 +16,8 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
         setMensagem('');
 
         try {
-            const response = await fetch('/api/ia/gerar-treino', {
+            // FETCH CORRIGIDO
+            const response = await fetch(`${API_URL}/api/ia/gerar-treino`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -22,14 +26,12 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
                 body: JSON.stringify({ mensagem: pedido })
             });
 
-            // CORREÇÃO AQUI: Se der erro, lê como texto. Se der certo, lê como JSON.
             if (!response.ok) {
                 const errorText = await response.text();
                 throw new Error(errorText || 'Erro ao gerar treino');
             }
 
             const data = await response.json();
-
             setMensagem(data.resposta);
             setTimeout(() => {
                 onConcluido();
@@ -63,13 +65,13 @@ export default function GeradorTreinoIA({ token, onVoltar, onConcluido }: { toke
                 )}
 
                 <form onSubmit={gerarTreino} className="flex flex-col gap-4">
-          <textarea
-              className="w-full p-4 rounded bg-gray-700 text-white outline-none focus:ring-2 focus:ring-purple-500 h-32 resize-none"
-              placeholder="Ex: Monte um treino de 3 dias focado em hipertrofia para iniciante, usando apenas halteres e barras."
-              value={pedido}
-              onChange={e => setPedido(e.target.value)}
-              disabled={carregando}
-          />
+                    <textarea
+                        className="w-full p-4 rounded bg-gray-700 text-white outline-none focus:ring-2 focus:ring-purple-500 h-32 resize-none"
+                        placeholder="Ex: Monte um treino de 3 dias focado em hipertrofia para iniciante, usando apenas halteres e barras."
+                        value={pedido}
+                        onChange={e => setPedido(e.target.value)}
+                        disabled={carregando}
+                    />
 
                     <button
                         type="submit"

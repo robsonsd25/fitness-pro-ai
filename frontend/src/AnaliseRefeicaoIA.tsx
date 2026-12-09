@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+// VARIÁVEL ADICIONADA AQUI
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Analise {
     nome: string;
     calorias: number;
@@ -33,7 +36,8 @@ export default function AnaliseRefeicaoIA({ token, onVoltar }: { token: string, 
         setMensagem('');
 
         try {
-            const response = await fetch('/api/ia/analisar-refeicao', {
+            // CORRIGIDO AQUI
+            const response = await fetch(`${API_URL}/api/ia/analisar-refeicao`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -61,7 +65,8 @@ export default function AnaliseRefeicaoIA({ token, onVoltar }: { token: string, 
         setCarregando(true);
 
         try {
-            const response = await fetch('/api/alimentacao/registrar-ia', {
+            // CORRIGIDO AQUI
+            const response = await fetch(`${API_URL}/api/alimentacao/registrar-ia`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

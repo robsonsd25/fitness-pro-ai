@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Alimento { id: number; nome: string; caloriasPor100g: number; proteinasPor100g: number; carboidratosPor100g: number; gordurasPor100g: number; }
 interface Refeicao { id: number; nomeAlimento: string; quantidadeGramas: number; calorias: number; proteinas: number; carboidratos: number; gorduras: number; }
 
-// Adicionado o onNavegar nas props
 export default function DiarioAlimentar({ token, onVoltar, onNavegar }: { token: string, onVoltar: () => void, onNavegar: (tela: string) => void }) {
     const [alimentos, setAlimentos] = useState<Alimento[]>([]);
     const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
@@ -12,9 +13,10 @@ export default function DiarioAlimentar({ token, onVoltar, onNavegar }: { token:
     const [mensagem, setMensagem] = useState('');
 
     const carregarDados = () => {
-        fetch('/api/alimentacao/alimentos', { headers: { 'Authorization': `Bearer ${token}` } })
+        // FETCHES CORRIGIDOS
+        fetch(`${API_URL}/api/alimentacao/alimentos`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then(data => { setAlimentos(data); if (data.length > 0) setAlimentoSelecionado(data[0].id.toString()); });
-        fetch('/api/alimentacao/hoje', { headers: { 'Authorization': `Bearer ${token}` } })
+        fetch(`${API_URL}/api/alimentacao/hoje`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then(data => setRefeicoes(data));
     };
 
@@ -22,7 +24,7 @@ export default function DiarioAlimentar({ token, onVoltar, onNavegar }: { token:
 
     const adicionarRefeicao = async () => {
         try {
-            const response = await fetch('/api/alimentacao/registrar', {
+            const response = await fetch(`${API_URL}/api/alimentacao/registrar`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ alimentoId: Number(alimentoSelecionado), quantidadeGramas: Number(quantidade) })
@@ -49,7 +51,6 @@ export default function DiarioAlimentar({ token, onVoltar, onNavegar }: { token:
 
                 {mensagem && <div className="bg-green-600 text-white p-2 rounded mb-4 text-sm text-center">{mensagem}</div>}
 
-                {/* BOTÃO DA CÂMERA USANDO O NAVEGAR */}
                 <button onClick={() => onNavegar('analise-refeicao')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 p-4 rounded-xl mb-6 font-bold text-lg shadow-lg flex justify-center items-center gap-2 transition">
                     📸 Tirar Foto da Refeição (Inteligência Artificial)
                 </button>

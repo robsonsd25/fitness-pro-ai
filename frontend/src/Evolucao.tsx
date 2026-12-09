@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface RegistroEvolucao {
     id: number;
     dataRegistro: string;
@@ -21,16 +23,15 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
     const [mensagem, setMensagem] = useState('');
 
     const carregarDados = () => {
-        // 1. Busca o histórico de evolução
-        fetch('/api/evolucao', {
+        // FETCHES CORRIGIDOS
+        fetch(`${API_URL}/api/evolucao`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(res => res.json())
             .then(data => setHistorico(data))
             .catch(err => console.error(err));
 
-        // 2. Busca o perfil para pegar a altura
-        fetch('/api/perfil', {
+        fetch(`${API_URL}/api/perfil`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(res => {
@@ -52,7 +53,8 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
         setMensagem('');
 
         try {
-            const response = await fetch('/api/evolucao', {
+            // FETCH CORRIGIDO
+            const response = await fetch(`${API_URL}/api/evolucao`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -76,12 +78,8 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
         }
     };
 
-    // Formata os dados e CALCULA O IMC para o gráfico
     const dadosGrafico = historico.map(item => {
         const dataFormatada = new Date(item.dataRegistro).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-
-        // Cálculo do IMC: peso / (altura * altura)
-        // Se a altura não estiver preenchida no perfil, o IMC fica 0
         const imcCalculado = altura > 0 ? Number((item.peso / (altura * altura)).toFixed(1)) : 0;
 
         return {
@@ -103,7 +101,6 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
                 {mensagem && <div className="bg-blue-600 text-white p-2 rounded mb-4 text-sm text-center">{mensagem}</div>}
 
                 <div className="flex flex-col lg:flex-row gap-6">
-                    {/* Formulário */}
                     <div className="w-full lg:w-1/3 bg-gray-700 p-6 rounded-lg h-fit">
                         <h3 className="text-lg font-bold mb-4 text-blue-300">Registrar Hoje</h3>
                         <form onSubmit={salvarRegistro} className="flex flex-col gap-3">
@@ -131,7 +128,6 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
                         </form>
                     </div>
 
-                    {/* Gráfico e Lista */}
                     <div className="w-full lg:w-2/3 flex flex-col gap-6">
                         <div className="bg-gray-700 p-6 rounded-lg h-96">
                             <h3 className="text-lg font-bold mb-4 text-emerald-300">Linha do Tempo (Peso, Cintura e IMC)</h3>
@@ -144,21 +140,13 @@ export default function Evolucao({ token, onVoltar }: { token: string, onVoltar:
                                     <LineChart data={dadosGrafico} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#4B5563" />
                                         <XAxis dataKey="data" stroke="#9CA3AF" />
-
-                                        {/* Eixo Y1: Peso */}
                                         <YAxis yAxisId="left" stroke="#F87171" domain={['dataMin - 2', 'dataMax + 2']} />
-                                        {/* Eixo Y2: Cintura */}
                                         <YAxis yAxisId="right" orientation="right" stroke="#34D399" domain={['dataMin - 5', 'dataMax + 5']} />
-                                        {/* Eixo Y3: IMC (Fica invisível para não poluir, mas dá a escala correta) */}
                                         <YAxis yAxisId="imc" hide domain={[15, 35]} />
-
                                         <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#374151', color: '#fff' }} />
                                         <Legend />
-
                                         <Line yAxisId="left" type="monotone" dataKey="Peso" stroke="#F87171" strokeWidth={3} dot={{ r: 5 }} activeDot={{ r: 8 }} />
                                         <Line yAxisId="right" type="monotone" dataKey="Cintura" stroke="#34D399" strokeWidth={3} dot={{ r: 5 }} />
-
-                                        {/* NOVA LINHA DO IMC */}
                                         <Line yAxisId="imc" type="monotone" dataKey="IMC" stroke="#FBBF24" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4 }} />
                                     </LineChart>
                                 </ResponsiveContainer>

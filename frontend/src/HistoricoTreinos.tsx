@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Registro {
     nomeExercicio: string;
     seriesFeitas: number;
@@ -19,7 +22,8 @@ export default function HistoricoTreinos({ token, onVoltar }: { token: string, o
     const [mensagem, setMensagem] = useState('Carregando histórico...');
 
     useEffect(() => {
-        fetch('/api/sessoes', {
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/sessoes`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(async res => {
@@ -34,7 +38,7 @@ export default function HistoricoTreinos({ token, onVoltar }: { token: string, o
                 setMensagem(data.length === 0 ? 'Você ainda não concluiu nenhum treino.' : '');
             })
             .catch((err) => {
-                console.error("ERRO DETALHADO:", err.message); // <-- Isso vai aparecer no console F12
+                console.error("ERRO DETALHADO:", err.message);
                 setMensagem(`Erro: ${err.message}`);
             });
     }, [token]);

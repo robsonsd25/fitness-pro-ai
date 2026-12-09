@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// ADICIONADO AQUI
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Sessao {
     id: number;
     dataHora: string;
@@ -16,7 +19,8 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
     const [dadosGrafico, setDadosGrafico] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
     useEffect(() => {
-        fetch('/api/me', { headers: { 'Authorization': `Bearer ${token}` } })
+        // CORRIGIDO AQUI (aspa simples e crase no lugar certo)
+        fetch(`${API_URL}/api/me`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => {
                 setNome(data.nome.split(' ')[0]);
@@ -25,7 +29,8 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                 }
             }).catch(() => {});
 
-        fetch('/api/sessoes', { headers: { 'Authorization': `Bearer ${token}` } })
+        // CORRIGIDO AQUI TAMBÉM
+        fetch(`${API_URL}/api/sessoes`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then((data: Sessao[]) => {
             if (data.length === 0) return;
             setUltimoTreino(data[0].nomeFicha);

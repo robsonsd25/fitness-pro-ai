@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Exercicio {
     id: number;
     nome: string;
@@ -18,17 +21,16 @@ interface ItemTreino {
 export default function Treinos({ token, onVoltar }: { token: string, onVoltar: () => void }) {
     const [nomeFicha, setNomeFicha] = useState('');
     const [exerciciosDisponiveis, setExerciciosDisponiveis] = useState<Exercicio[]>([]);
-
     const [exercicioSelecionado, setExercicioSelecionado] = useState('');
     const [series, setSeries] = useState('3');
     const [repeticoes, setRepeticoes] = useState('12');
     const [carga, setCarga] = useState('0');
-
     const [ficha, setFicha] = useState<ItemTreino[]>([]);
     const [mensagem, setMensagem] = useState('');
 
     useEffect(() => {
-        fetch('/api/exercicios', {
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/exercicios`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(res => res.json())
@@ -41,7 +43,6 @@ export default function Treinos({ token, onVoltar }: { token: string, onVoltar: 
 
     const adicionarExercicio = () => {
         if (!exercicioSelecionado) return;
-
         const exercicioObj = exerciciosDisponiveis.find(e => e.id === Number(exercicioSelecionado));
         if (!exercicioObj) return;
 
@@ -52,7 +53,6 @@ export default function Treinos({ token, onVoltar }: { token: string, onVoltar: 
             repeticoes: Number(repeticoes),
             carga: Number(carga)
         };
-
         setFicha([...ficha, novoItem]);
     };
 
@@ -79,7 +79,8 @@ export default function Treinos({ token, onVoltar }: { token: string, onVoltar: 
                 }))
             };
 
-            const response = await fetch('/api/treinos', {
+            // FETCH CORRIGIDO
+            const response = await fetch(`${API_URL}/api/treinos`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,12 +89,7 @@ export default function Treinos({ token, onVoltar }: { token: string, onVoltar: 
                 body: JSON.stringify(payload)
             });
 
-            if (!response.ok) {
-                if (response.status === 403 || response.status === 401) {
-                    throw new Error("Sessão expirada. Faça login novamente.");
-                }
-                throw new Error(`Erro ao salvar. Status: ${response.status}`);
-            }
+            if (!response.ok) throw new Error('Erro ao salvar ficha');
 
             setMensagem('Ficha de treino salva com sucesso!');
             setNomeFicha('');

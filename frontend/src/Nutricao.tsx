@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Metas {
     caloriasAlvo: number;
     proteinas: number;
@@ -12,7 +15,8 @@ export default function Nutricao({ token, onVoltar }: { token: string, onVoltar:
     const [erro, setErro] = useState('');
 
     useEffect(() => {
-        fetch('/api/nutricao/metas', {
+        // FETCH CORRIGIDO
+        fetch(`${API_URL}/api/nutricao/metas`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
             .then(async res => {

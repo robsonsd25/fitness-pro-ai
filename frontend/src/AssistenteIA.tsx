@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 
+// VARIÁVEL ADICIONADA
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
 interface Mensagem {
     autor: 'user' | 'ai';
     texto: string;
@@ -28,7 +31,8 @@ export default function AssistenteIA({ token, onVoltar }: { token: string, onVol
         setCarregando(true);
 
         try {
-            const response = await fetch('/api/ia/chat', {
+            // FETCH CORRIGIDO
+            const response = await fetch(`${API_URL}/api/ia/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -51,7 +55,6 @@ export default function AssistenteIA({ token, onVoltar }: { token: string, onVol
     return (
         <div className="min-h-screen bg-gray-900 flex flex-col items-center p-8 text-white">
             <div className="bg-gray-800 rounded-xl shadow-xl w-full max-w-3xl flex flex-col h-[80vh]">
-
                 <div className="flex justify-between items-center p-6 border-b border-gray-700">
                     <div className="flex items-center gap-3">
                         <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
@@ -68,7 +71,6 @@ export default function AssistenteIA({ token, onVoltar }: { token: string, onVol
                                     ? 'bg-blue-600 text-white rounded-br-none'
                                     : 'bg-gray-700 text-gray-100 rounded-bl-none border border-gray-600'
                             }`}>
-                                {/* Renderizador de Markdown para formatar o texto da IA */}
                                 {msg.autor === 'ai' ? (
                                     <div className="prose prose-invert prose-sm max-w-none">
                                         <ReactMarkdown>{msg.texto}</ReactMarkdown>
