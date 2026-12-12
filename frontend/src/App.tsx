@@ -16,10 +16,14 @@ import AnaliseRefeicaoIA from './AnaliseRefeicaoIA';
 import BibliotecaExercicios from './BibliotecaExercicios';
 import AdminPanel from './AdminPanel';
 import HistoricoCorridas from './HistoricoCorridas';
+import BibliotecaTreinos from './BibliotecaTreinos'; // <-- IMPORT ADICIONADO
 
 function App() {
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca' | 'admin' | 'corridas'>('dashboard');
+
+    // O tipo 'biblio-treinos' adicionado corretamente aqui:
+    const [telaAtual, setTelaAtual] = useState<'dashboard' | 'perfil' | 'treinos' | 'meus-treinos' | 'historico' | 'executar' | 'nutricao' | 'suplementacao' | 'evolucao' | 'diario' | 'ia' | 'gerar-treino-ia' | 'analise-refeicao' | 'biblioteca' | 'admin' | 'corridas' | 'biblio-treinos'>('dashboard');
+
     const [treinoSelecionado, setTreinoSelecionado] = useState<any>(null);
 
     useEffect(() => {
@@ -51,9 +55,10 @@ function App() {
     if (telaAtual === 'analise-refeicao') return <AnaliseRefeicaoIA token={token} onVoltar={() => setTelaAtual('diario')} />;
     if (telaAtual === 'biblioteca') return <BibliotecaExercicios token={token} onVoltar={() => setTelaAtual('dashboard')} />;
     if (telaAtual === 'admin') return <AdminPanel token={token} onVoltar={() => setTelaAtual('dashboard')} />;
-
-    // ROTA DE CORRIDAS
     if (telaAtual === 'corridas') return <HistoricoCorridas token={token} onVoltar={() => setTelaAtual('dashboard')} />;
+
+    // ROTA DA BIBLIOTECA DE TREINOS ADICIONADA AQUI DENTRO
+    if (telaAtual === 'biblio-treinos') return <BibliotecaTreinos token={token} onVoltar={() => setTelaAtual('dashboard')} />;
 
     if (telaAtual === 'diario') {
         return <DiarioAlimentar
@@ -74,5 +79,4 @@ function App() {
     return <Dashboard token={token} onLogout={handleLogout} onNavegar={(novaTela) => setTelaAtual(novaTela as any)} />;
 }
 
-// ESSA É A LINHA QUE ESTAVA FALTANDO
 export default App;

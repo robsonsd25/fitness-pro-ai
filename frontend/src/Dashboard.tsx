@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-// ADICIONADO AQUI
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 interface Sessao {
@@ -13,13 +12,11 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
     const [nome, setNome] = useState('');
     const [isAdmin, setIsAdmin] = useState(false);
     const [ultimoTreino, setUltimoTreino] = useState<string | null>(null);
-
     const [treinosSemana, setTreinosSemana] = useState(0);
     const [streak, setStreak] = useState(0);
     const [dadosGrafico, setDadosGrafico] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
     useEffect(() => {
-        // CORRIGIDO AQUI (aspa simples e crase no lugar certo)
         fetch(`${API_URL}/api/me`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => {
@@ -29,7 +26,6 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                 }
             }).catch(() => {});
 
-        // CORRIGIDO AQUI TAMBÉM
         fetch(`${API_URL}/api/sessoes`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(res => res.json()).then((data: Sessao[]) => {
             if (data.length === 0) return;
@@ -163,7 +159,7 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                         <p className="text-[10px] text-gray-400">Aprenda a executar</p>
                     </div>
 
-                    {/* NOVO BOTÃO DE CORRIDAS */}
+                    {/* BOTÃO DE CORRIDAS */}
                     <div className="col-span-2 bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl p-4 flex justify-between items-center cursor-pointer hover:from-emerald-500 hover:to-emerald-400 transition shadow-lg shadow-emerald-500/20" onClick={() => onNavegar('corridas')}>
                         <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-lg bg-black/20 flex items-center justify-center text-2xl">🏃</div>
@@ -171,6 +167,19 @@ export default function Dashboard({ token, onNavegar, onLogout }: { token: strin
                                 <p className="text-[10px] text-emerald-100 font-bold tracking-wider">MONITORAMENTO</p>
                                 <p className="font-bold text-white text-lg">Histórico de Corridas</p>
                                 <p className="text-xs text-emerald-100">Acompanhe seu pace e distância</p>
+                            </div>
+                        </div>
+                        <span className="text-white text-xl">&gt;</span>
+                    </div>
+
+                    {/* NOVO BOTÃO DE BIBLIOTECA DE TREINOS */}
+                    <div className="col-span-2 bg-gradient-to-r from-blue-600 to-blue-500 rounded-xl p-4 flex justify-between items-center cursor-pointer hover:from-blue-500 hover:to-blue-400 transition shadow-lg shadow-blue-500/20" onClick={() => onNavegar('biblio-treinos')}>
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-lg bg-black/20 flex items-center justify-center text-2xl">📋</div>
+                            <div>
+                                <p className="text-[10px] text-blue-100 font-bold tracking-wider">FICHAS PRONTAS</p>
+                                <p className="font-bold text-white text-lg">Biblioteca de Treinos</p>
+                                <p className="text-xs text-blue-100">Adicione um treino pronto em 1 clique</p>
                             </div>
                         </div>
                         <span className="text-white text-xl">&gt;</span>
